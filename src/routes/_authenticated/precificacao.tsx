@@ -356,8 +356,15 @@ function NewRecipeTab({
   const margin = sale > 0 ? (profit / sale) * 100 : 0;
 
   function addIngredient() {
-    if (!selected) return toast.error("Selecione um insumo.");
-    if (num(qtyUsed) <= 0) return toast.error("Informe a quantidade usada.");
+    if (!selected) {
+      toast.error("Selecione um insumo.");
+      return;
+    }
+    if (num(qtyUsed) <= 0) {
+      toast.error("Informe a quantidade usada.");
+      return;
+    }
+
     setDraft({
       ...draft,
       ingredients: [
