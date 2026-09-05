@@ -64,7 +64,7 @@ function AdicionaisPage() {
       };
       void created_at;
       void updated_at;
-      const { error } = await supabase.from("additionals").update(payload).eq("id", id);
+      const { error } = await supabase.from("additionals").update(payload as never).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
