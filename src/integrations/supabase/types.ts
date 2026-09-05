@@ -14,7 +14,503 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      additionals: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          price_1_layer_1_slice: number
+          price_1_layer_110_slices: number
+          price_1_layer_15_slices: number
+          price_1_layer_25_slices: number
+          price_1_layer_35_slices: number
+          price_1_layer_40_slices: number
+          price_1_layer_5_slices: number
+          price_1_layer_55_slices: number
+          price_1_layer_60_slices: number
+          price_1_layer_70_slices: number
+          price_2_layer_1_slice: number
+          price_2_layer_110_slices: number
+          price_2_layer_15_slices: number
+          price_2_layer_25_slices: number
+          price_2_layer_35_slices: number
+          price_2_layer_40_slices: number
+          price_2_layer_5_slices: number
+          price_2_layer_55_slices: number
+          price_2_layer_60_slices: number
+          price_2_layer_70_slices: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          price_1_layer_1_slice?: number
+          price_1_layer_110_slices?: number
+          price_1_layer_15_slices?: number
+          price_1_layer_25_slices?: number
+          price_1_layer_35_slices?: number
+          price_1_layer_40_slices?: number
+          price_1_layer_5_slices?: number
+          price_1_layer_55_slices?: number
+          price_1_layer_60_slices?: number
+          price_1_layer_70_slices?: number
+          price_2_layer_1_slice?: number
+          price_2_layer_110_slices?: number
+          price_2_layer_15_slices?: number
+          price_2_layer_25_slices?: number
+          price_2_layer_35_slices?: number
+          price_2_layer_40_slices?: number
+          price_2_layer_5_slices?: number
+          price_2_layer_55_slices?: number
+          price_2_layer_60_slices?: number
+          price_2_layer_70_slices?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          price_1_layer_1_slice?: number
+          price_1_layer_110_slices?: number
+          price_1_layer_15_slices?: number
+          price_1_layer_25_slices?: number
+          price_1_layer_35_slices?: number
+          price_1_layer_40_slices?: number
+          price_1_layer_5_slices?: number
+          price_1_layer_55_slices?: number
+          price_1_layer_60_slices?: number
+          price_1_layer_70_slices?: number
+          price_2_layer_1_slice?: number
+          price_2_layer_110_slices?: number
+          price_2_layer_15_slices?: number
+          price_2_layer_25_slices?: number
+          price_2_layer_35_slices?: number
+          price_2_layer_40_slices?: number
+          price_2_layer_5_slices?: number
+          price_2_layer_55_slices?: number
+          price_2_layer_60_slices?: number
+          price_2_layer_70_slices?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      budget_items: {
+        Row: {
+          additional_selection: Json | null
+          budget_id: string
+          created_at: string
+          dough_selection: Json | null
+          filling_selections: Json | null
+          flavor_selection: Json | null
+          has_additional: boolean
+          has_dough: boolean
+          has_filling: boolean
+          has_flavor: boolean
+          id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          total_price: number
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          additional_selection?: Json | null
+          budget_id: string
+          created_at?: string
+          dough_selection?: Json | null
+          filling_selections?: Json | null
+          flavor_selection?: Json | null
+          has_additional?: boolean
+          has_dough?: boolean
+          has_filling?: boolean
+          has_flavor?: boolean
+          id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          total_price?: number
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          additional_selection?: Json | null
+          budget_id?: string
+          created_at?: string
+          dough_selection?: Json | null
+          filling_selections?: Json | null
+          flavor_selection?: Json | null
+          has_additional?: boolean
+          has_dough?: boolean
+          has_filling?: boolean
+          has_flavor?: boolean
+          id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          total_price?: number
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_items_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      budgets: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          event_date: string | null
+          event_location: string | null
+          event_time: string | null
+          id: string
+          other_items: Json
+          payment_method: string | null
+          status: string
+          total_value: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          event_date?: string | null
+          event_location?: string | null
+          event_time?: string | null
+          id?: string
+          other_items?: Json
+          payment_method?: string | null
+          status?: string
+          total_value?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          event_date?: string | null
+          event_location?: string | null
+          event_time?: string | null
+          id?: string
+          other_items?: Json
+          payment_method?: string | null
+          status?: string
+          total_value?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budgets_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cake_types: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      customers: {
+        Row: {
+          address: string | null
+          age: number | null
+          created_at: string
+          id: string
+          name: string
+          number: string | null
+          social_media: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          age?: number | null
+          created_at?: string
+          id?: string
+          name: string
+          number?: string | null
+          social_media?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          age?: number | null
+          created_at?: string
+          id?: string
+          name?: string
+          number?: string | null
+          social_media?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      doughs: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      fillings: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      flavors: {
+        Row: {
+          created_at: string
+          flavor_type: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          flavor_type?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          flavor_type?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_items: {
+        Row: {
+          category: string
+          created_at: string
+          edit_count: number
+          id: string
+          is_monitored: boolean
+          name: string
+          quantity: number
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          edit_count?: number
+          id?: string
+          is_monitored?: boolean
+          name: string
+          quantity?: number
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          edit_count?: number
+          id?: string
+          is_monitored?: boolean
+          name?: string
+          quantity?: number
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pricing_items: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          price: number
+          quantity: number
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          price?: number
+          quantity?: number
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          quantity?: number
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      recipe_ingredients: {
+        Row: {
+          cost: number
+          created_at: string
+          id: string
+          item_name: string
+          pricing_item_id: string | null
+          quantity_used: number
+          recipe_id: string
+        }
+        Insert: {
+          cost?: number
+          created_at?: string
+          id?: string
+          item_name?: string
+          pricing_item_id?: string | null
+          quantity_used?: number
+          recipe_id: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          id?: string
+          item_name?: string
+          pricing_item_id?: string | null
+          quantity_used?: number
+          recipe_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_pricing_item_id_fkey"
+            columns: ["pricing_item_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          profit: number
+          profit_margin: number
+          total_cost: number
+          unit_price: number
+          updated_at: string
+          yield: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          profit?: number
+          profit_margin?: number
+          total_cost?: number
+          unit_price?: number
+          updated_at?: string
+          yield?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          profit?: number
+          profit_margin?: number
+          total_cost?: number
+          unit_price?: number
+          updated_at?: string
+          yield?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
