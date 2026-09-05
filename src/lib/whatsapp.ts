@@ -1,0 +1,97 @@
+import { BRL, WHATSAPP_NUMBER, fmtDate, fmtTime } from "./format";
+
+export type OtherItem = { nome: string; valor: number };
+
+export type BudgetItemLike = {
+  product_name: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  has_filling: boolean;
+  has_dough: boolean;
+  has_flavor: boolean;
+  has_additional: boolean;
+  filling_selections: unknown;
+  dough_selection: unknown;
+  flavor_selection: unknown;
+  additional_selection: unknown;
+};
+
+export type BudgetLike = {
+  event_date: string | null;
+  event_time: string | null;
+  event_location: string | null;
+  payment_method: string | null;
+  total_value: number;
+  other_items: unknown;
+  customer_name?: string | null;
+};
+
+const asArray = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const asObj = <T,>(v: unknown): T | null =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as T) : null;
+
+export function buildBudgetMessage(budget: BudgetLike, items: BudgetItemLike[]): string {
+  const lines: string[] = ["Olá!", "", "📋 ORÇAMENTO"];
+  if (budget.customer_name) lines.push(`Cliente: ${budget.customer_name}`);
+
+  const hasEvent = budget.event_date || budget.event_time || budget.event_location;
+  if (hasEvent) {
+    lines.push("", "📅 Evento");
+    if (budget.event_date) lines.push(`Data: ${fmtDate(budget.event_date)}`);
+    if (budget.event_time) lines.push(`Hora: ${fmtTime(budget.event_time)}`);
+    if (budget.event_location) lines.push(`Local: ${budget.event_location}`);
+  }
+
+  if (items.length) {
+    lines.push("", "🍰 PRODUTOS");
+    for (const it of items) {
+      lines.push(
+        `${it.product_name} - Quantidade: ${it.quantity} | Valor Unitário: ${BRL(it.unit_price)} | Valor Total: ${BRL(it.total_price)}`,
+      );
+      if (it.has_filling) {
+        const fills = asArray<{ layer: number; filling_name: string }>(it.filling_selections);
+        for (const f of fills) {
+          if (f?.filling_name) lines.push(`  - Recheio Camada ${f.layer}: ${f.filling_name}`);
+        }
+      }
+      if (it.has_dough) {
+        const d = asObj<{ dough_name: string }>(it.dough_selection);
+        if (d?.dough_name) lines.push(`  - Massa: ${d.dough_name}`);
+      }
+      if (it.has_flavor) {
+        const f = asObj<{ flavor_name: string }>(it.flavor_selection);
+        if (f?.flavor_name) lines.push(`  - Sabor: ${f.flavor_name}`);
+      }
+      if (it.has_additional) {
+        const a = asObj<{
+          additional_name: string;
+          slice_size: number;
+          layers: number;
+          price: number;
+        }>(it.additional_selection);
+        if (a?.additional_name) {
+          lines.push(
+            `  - Adicional: ${a.additional_name} - ${a.slice_size} fatias - ${a.layers} camada(s) - ${BRL(a.price)}`,
+          );
+        }
+      }
+    }
+  }
+
+  const others = asArray<OtherItem>(budget.other_items).filter((o) => o && o.nome);
+  if (others.length) {
+    lines.push("", "➕ ADICIONAIS/OUTROS");
+    for (const o of others) lines.push(`${o.nome}: ${BRL(Number(o.valor))}`);
+  }
+
+  lines.push("", `💰 TOTAL: ${BRL(budget.total_value)}`);
+  if (budget.payment_method) lines.push(`💳 Forma de Pagamento: ${budget.payment_method}`);
+  lines.push("", "Obrigado! 🙏");
+
+  return lines.join("\n");
+}
+
+export function openWhatsApp(message: string) {
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+}
