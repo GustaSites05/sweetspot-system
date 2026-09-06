@@ -46,8 +46,10 @@ type Ingredient = {
   pricing_item_id: string | null;
   item_name: string;
   quantity_used: number;
+  unit_used?: string;
   cost: number;
 };
+
 
 type Recipe = {
   id: string;
