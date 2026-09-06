@@ -141,7 +141,8 @@ function Dashboard() {
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {list.map((b) => (
+            {paged.map((b) => (
+
               <article key={b.id} className="card-soft space-y-3 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
