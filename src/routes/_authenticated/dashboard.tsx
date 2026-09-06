@@ -44,6 +44,8 @@ type BudgetRow = {
 
 function Dashboard() {
   const queryClient = useQueryClient();
+  const [currentPage, setCurrentPage] = useState(1);
+
 
   const budgets = useQuery({
     queryKey: ["dashboard", "budgets"],
