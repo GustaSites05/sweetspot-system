@@ -1,0 +1,1 @@
+ALTER TABLE public.recipe_ingredients ADD COLUMN IF NOT EXISTS unit_used varchar NOT NULL DEFAULT 'UNIDADE';
