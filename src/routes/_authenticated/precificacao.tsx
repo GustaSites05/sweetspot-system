@@ -149,6 +149,14 @@ function PricingItemsTab() {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["pricing_items"] });
 
+  const filtered = useMemo(
+    () =>
+      (items.data ?? []).filter((i) =>
+        i.name.toLowerCase().includes(search.trim().toLowerCase()),
+      ),
+    [items.data, search],
+  );
+
 
   const create = useMutation({
     mutationFn: async () => {
