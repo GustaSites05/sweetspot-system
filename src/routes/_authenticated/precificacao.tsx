@@ -356,7 +356,9 @@ function NewRecipeTab({
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string>("");
   const [qtyUsed, setQtyUsed] = useState("");
+  const [qtyUnit, setQtyUnit] = useState<string>("UNIDADE");
   const [search, setSearch] = useState("");
+
 
   const items = useQuery({
     queryKey: ["pricing_items"],
