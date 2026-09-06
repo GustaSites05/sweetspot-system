@@ -29,12 +29,13 @@ export const sliceKey = (layers: 1 | 2, size: number) =>
 export const WHATSAPP_NUMBER = "5521976787202";
 
 const FACTORS: Record<string, Record<string, number>> = {
-  KG: { KG: 1, G: 0.001 },
-  G: { G: 1, KG: 1000 },
-  L: { L: 1, ML: 0.001 },
-  ML: { ML: 1, L: 1000 },
+  KG: { KG: 1, G: 1000 },
+  G: { G: 1, KG: 0.001 },
+  L: { L: 1, ML: 1000 },
+  ML: { ML: 1, L: 0.001 },
   UNIDADE: { UNIDADE: 1 },
 };
+
 
 /** Converte `value` de `from` para `to`. Retorna null se incompatível. */
 export const convertUnit = (value: number, from: string, to: string): number | null => {
