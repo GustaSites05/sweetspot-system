@@ -97,12 +97,17 @@ function Dashboard() {
   });
 
   const list = budgets.data ?? [];
+  const PER_PAGE = 6;
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const page = Math.min(currentPage, totalPages);
+  const paged = list.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
   const pending = list
     .filter((b) => b.status === "Enviado")
     .reduce((s, b) => s + Number(b.total_value), 0);
   const paid = list
     .filter((b) => b.status === "Pagamento Realizado")
     .reduce((s, b) => s + Number(b.total_value), 0);
+
 
   return (
     <div className="space-y-8">
