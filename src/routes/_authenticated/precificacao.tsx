@@ -149,6 +149,7 @@ function PricingItemsTab() {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["pricing_items"] });
 
+
   const create = useMutation({
     mutationFn: async () => {
       if (!form.name.trim()) throw new Error("Informe o nome do item.");
