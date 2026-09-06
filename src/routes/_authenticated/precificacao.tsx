@@ -1,16 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Copy, Plus, Save, Send, Trash2, X } from "lucide-react";
+import { Copy, Pencil, Plus, Save, Send, Trash2, X } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { BRL, UNITS, fmtQty, num } from "@/lib/format";
-import { openWhatsApp } from "@/lib/whatsapp";
+import { BRL, UNITS, convertUnit, fmtQty, num } from "@/lib/format";
+import { buildRecipeMessage, openWhatsApp } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -18,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 
 export const Route = createFileRoute("/_authenticated/precificacao")({
   head: () => ({
@@ -46,8 +53,10 @@ type Ingredient = {
   pricing_item_id: string | null;
   item_name: string;
   quantity_used: number;
+  unit_used?: string;
   cost: number;
 };
+
 
 type Recipe = {
   id: string;
@@ -117,6 +126,14 @@ function PrecificacaoPage() {
 function PricingItemsTab() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState({ name: "", quantity: "0", unit: "UNIDADE", price: "0" });
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput), 300);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
 
   const items = useQuery({
     queryKey: ["pricing_items"],
@@ -131,6 +148,15 @@ function PricingItemsTab() {
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["pricing_items"] });
+
+  const filtered = useMemo(
+    () =>
+      (items.data ?? []).filter((i) =>
+        i.name.toLowerCase().includes(search.trim().toLowerCase()),
+      ),
+    [items.data, search],
+  );
+
 
   const create = useMutation({
     mutationFn: async () => {
@@ -226,11 +252,19 @@ function PricingItemsTab() {
         </Button>
       </div>
 
+      <Input
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
+        placeholder="Buscar por nome do item..."
+      />
+
       <div className="space-y-3">
-        {(items.data ?? []).length === 0 && (
-          <p className="card-soft p-6 text-sm text-muted-foreground">Nenhum item cadastrado.</p>
+        {filtered.length === 0 && (
+          <p className="card-soft p-6 text-sm text-muted-foreground">
+            {search ? "Nenhum item encontrado." : "Nenhum item cadastrado."}
+          </p>
         )}
-        {(items.data ?? []).map((item) => (
+        {filtered.map((item) => (
           <PricingItemRow
             key={item.id}
             item={item}
@@ -239,6 +273,7 @@ function PricingItemsTab() {
           />
         ))}
       </div>
+
     </div>
   );
 }
@@ -321,7 +356,9 @@ function NewRecipeTab({
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string>("");
   const [qtyUsed, setQtyUsed] = useState("");
+  const [qtyUnit, setQtyUnit] = useState<string>("UNIDADE");
   const [search, setSearch] = useState("");
+
 
   const items = useQuery({
     queryKey: ["pricing_items"],

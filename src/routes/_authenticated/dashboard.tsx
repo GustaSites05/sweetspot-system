@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+
 import { toast } from "sonner";
 import { AlertTriangle, CalendarClock, Eye, Trash2, Wallet } from "lucide-react";
 
@@ -44,6 +46,8 @@ type BudgetRow = {
 
 function Dashboard() {
   const queryClient = useQueryClient();
+  const [currentPage, setCurrentPage] = useState(1);
+
 
   const budgets = useQuery({
     queryKey: ["dashboard", "budgets"],
@@ -97,12 +101,17 @@ function Dashboard() {
   });
 
   const list = budgets.data ?? [];
+  const PER_PAGE = 6;
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const page = Math.min(currentPage, totalPages);
+  const paged = list.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
   const pending = list
     .filter((b) => b.status === "Enviado")
     .reduce((s, b) => s + Number(b.total_value), 0);
   const paid = list
     .filter((b) => b.status === "Pagamento Realizado")
     .reduce((s, b) => s + Number(b.total_value), 0);
+
 
   return (
     <div className="space-y-8">
@@ -132,7 +141,8 @@ function Dashboard() {
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {list.map((b) => (
+            {paged.map((b) => (
+
               <article key={b.id} className="card-soft space-y-3 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -180,7 +190,44 @@ function Dashboard() {
             ))}
           </div>
         )}
+
+        {totalPages > 1 && (
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page === 1}
+                onClick={() => setCurrentPage(page - 1)}
+              >
+                ← Anterior
+              </Button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <Button
+                  key={p}
+                  size="sm"
+                  variant={p === page ? "default" : "secondary"}
+                  onClick={() => setCurrentPage(p)}
+                >
+                  {p}
+                </Button>
+              ))}
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page === totalPages}
+                onClick={() => setCurrentPage(page + 1)}
+              >
+                Próxima →
+              </Button>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Página {page} de {totalPages}
+            </p>
+          </div>
+        )}
       </section>
+
 
       <section className="space-y-4">
         <h2 className="flex items-center gap-2 font-display text-xl">

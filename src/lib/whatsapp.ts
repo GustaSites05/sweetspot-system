@@ -47,8 +47,9 @@ export function buildBudgetMessage(budget: BudgetLike, items: BudgetItemLike[]):
     lines.push("", "🍰 PRODUTOS");
     for (const it of items) {
       lines.push(
-        `${it.product_name} - Quantidade: ${it.quantity} | Valor Unitário: ${BRL(it.unit_price)} | Valor Total: ${BRL(it.total_price)}`,
+        `${it.product_name} - Quantidade: ${it.quantity} | Valor Unitário: ${BRL(it.unit_price)}`,
       );
+
       if (it.has_filling) {
         const fills = asArray<{ layer: number; filling_name: string }>(it.filling_selections);
         for (const f of fills) {
@@ -92,6 +93,49 @@ export function buildBudgetMessage(budget: BudgetLike, items: BudgetItemLike[]):
   return lines.join("\n");
 }
 
+export type RecipeMessageInput = {
+  name: string;
+  yield: number;
+  total_cost: number;
+  unit_price: number;
+  profit: number;
+  profit_margin: number;
+  ingredients: { item_name: string; quantity_used: number; unit_used?: string; cost: number }[];
+};
+
+export function buildRecipeMessage(r: RecipeMessageInput): string {
+  const unitCost = r.yield > 0 ? r.total_cost / r.yield : 0;
+  const lines: string[] = [
+    "Olá! 👋",
+    "",
+    `📋 RECEITA: ${r.name}`,
+    "",
+    `🥘 Rendimento: ${r.yield} unidades`,
+  ];
+  if (r.ingredients.length) {
+    lines.push("", "📦 INGREDIENTES");
+    for (const i of r.ingredients) {
+      lines.push(
+        `- ${i.item_name}: ${i.quantity_used} ${i.unit_used ?? ""}`.trimEnd() + ` - ${BRL(i.cost)}`,
+      );
+    }
+  }
+  lines.push(
+    "",
+    "💰 CUSTOS",
+    `Custo Total: ${BRL(r.total_cost)}`,
+    `Custo por Unidade: ${BRL(unitCost)}`,
+    `Margem: ${Number(r.profit_margin).toFixed(2)}%`,
+    "",
+    `💵 PREÇO SUGERIDO: ${BRL(r.unit_price)}`,
+    `💵 LUCRO POR UNIDADE: ${BRL(r.profit)}`,
+    "",
+    "Obrigado! 🙏",
+  );
+  return lines.join("\n");
+}
+
 export function openWhatsApp(message: string) {
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
 }
+

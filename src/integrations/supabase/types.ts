@@ -439,6 +439,7 @@ export type Database = {
           pricing_item_id: string | null
           quantity_used: number
           recipe_id: string
+          unit_used: string
         }
         Insert: {
           cost?: number
@@ -448,6 +449,7 @@ export type Database = {
           pricing_item_id?: string | null
           quantity_used?: number
           recipe_id: string
+          unit_used?: string
         }
         Update: {
           cost?: number
@@ -457,6 +459,7 @@ export type Database = {
           pricing_item_id?: string | null
           quantity_used?: number
           recipe_id?: string
+          unit_used?: string
         }
         Relationships: [
           {
