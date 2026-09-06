@@ -2,15 +2,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Copy, Plus, Save, Send, Trash2, X } from "lucide-react";
+import { Copy, Pencil, Plus, Save, Send, Trash2, X } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { BRL, UNITS, fmtQty, num } from "@/lib/format";
-import { openWhatsApp } from "@/lib/whatsapp";
+import { BRL, UNITS, convertUnit, fmtQty, num } from "@/lib/format";
+import { buildRecipeMessage, openWhatsApp } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -18,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 
 export const Route = createFileRoute("/_authenticated/precificacao")({
   head: () => ({
