@@ -126,6 +126,14 @@ function PrecificacaoPage() {
 function PricingItemsTab() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState({ name: "", quantity: "0", unit: "UNIDADE", price: "0" });
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput), 300);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
 
   const items = useQuery({
     queryKey: ["pricing_items"],
