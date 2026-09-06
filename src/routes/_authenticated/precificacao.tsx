@@ -243,11 +243,19 @@ function PricingItemsTab() {
         </Button>
       </div>
 
+      <Input
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
+        placeholder="Buscar por nome do item..."
+      />
+
       <div className="space-y-3">
-        {(items.data ?? []).length === 0 && (
-          <p className="card-soft p-6 text-sm text-muted-foreground">Nenhum item cadastrado.</p>
+        {filtered.length === 0 && (
+          <p className="card-soft p-6 text-sm text-muted-foreground">
+            {search ? "Nenhum item encontrado." : "Nenhum item cadastrado."}
+          </p>
         )}
-        {(items.data ?? []).map((item) => (
+        {filtered.map((item) => (
           <PricingItemRow
             key={item.id}
             item={item}
@@ -256,6 +264,7 @@ function PricingItemsTab() {
           />
         ))}
       </div>
+
     </div>
   );
 }
