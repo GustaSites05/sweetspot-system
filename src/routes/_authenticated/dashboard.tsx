@@ -190,7 +190,44 @@ function Dashboard() {
             ))}
           </div>
         )}
+
+        {totalPages > 1 && (
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page === 1}
+                onClick={() => setCurrentPage(page - 1)}
+              >
+                ← Anterior
+              </Button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <Button
+                  key={p}
+                  size="sm"
+                  variant={p === page ? "default" : "secondary"}
+                  onClick={() => setCurrentPage(p)}
+                >
+                  {p}
+                </Button>
+              ))}
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page === totalPages}
+                onClick={() => setCurrentPage(page + 1)}
+              >
+                Próxima →
+              </Button>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Página {page} de {totalPages}
+            </p>
+          </div>
+        )}
       </section>
+
 
       <section className="space-y-4">
         <h2 className="flex items-center gap-2 font-display text-xl">
