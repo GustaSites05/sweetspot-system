@@ -47,8 +47,9 @@ export function buildBudgetMessage(budget: BudgetLike, items: BudgetItemLike[]):
     lines.push("", "🍰 PRODUTOS");
     for (const it of items) {
       lines.push(
-        `${it.product_name} - Quantidade: ${it.quantity} | Valor Unitário: ${BRL(it.unit_price)} | Valor Total: ${BRL(it.total_price)}`,
+        `${it.product_name} - Quantidade: ${it.quantity} | Valor Unitário: ${BRL(it.unit_price)}`,
       );
+
       if (it.has_filling) {
         const fills = asArray<{ layer: number; filling_name: string }>(it.filling_selections);
         for (const f of fills) {
