@@ -456,9 +456,11 @@ function NewRecipeTab({
           pricing_item_id: i.pricing_item_id,
           item_name: i.item_name,
           quantity_used: i.quantity_used,
+          unit_used: i.unit_used ?? "UNIDADE",
           cost: i.cost,
         })),
       );
+
       if (ingError) throw ingError;
     },
     onSuccess: () => {
