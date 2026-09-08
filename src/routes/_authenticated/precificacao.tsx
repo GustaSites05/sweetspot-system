@@ -630,6 +630,10 @@ function MyRecipesTab({
   onDuplicate: (recipe: Recipe, ingredients: Ingredient[]) => void;
 }) {
   const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<{ recipe: Recipe; ingredients: Ingredient[] } | null>(
+    null,
+  );
+
 
   const recipes = useQuery({
     queryKey: ["recipes"],
