@@ -698,11 +698,21 @@ function MyRecipesTab({
           onDelete={remove.mutate}
           onDuplicate={async () => onDuplicate(r, await loadIngredients(r.id))}
           onSend={() => sendToWhatsApp(r)}
+          onEdit={async () => setEditing({ recipe: r, ingredients: await loadIngredients(r.id) })}
         />
       ))}
+
+      {editing && (
+        <RecipeEditDialog
+          recipe={editing.recipe}
+          ingredients={editing.ingredients}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }
+
 
 function RecipeRow({
   recipe,
