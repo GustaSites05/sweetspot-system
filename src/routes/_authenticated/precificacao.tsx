@@ -842,10 +842,20 @@ function RecipeEditDialog({
 
   function addRow() {
     const item = (items.data ?? []).find((i) => i.id === selectedId);
-    if (!item) return toast.error("Selecione um insumo.");
-    if (num(qty) <= 0) return toast.error("Informe a quantidade usada.");
+    if (!item) {
+      toast.error("Selecione um insumo.");
+      return;
+    }
+    if (num(qty) <= 0) {
+      toast.error("Informe a quantidade usada.");
+      return;
+    }
     const cost = costFor(item.id, num(qty), unit);
-    if (cost === null) return toast.error(`Unidade incompatível: ${unit} → ${item.unit}.`);
+    if (cost === null) {
+      toast.error(`Unidade incompatível: ${unit} → ${item.unit}.`);
+      return;
+    }
+
     setRows([
       ...rows,
       {
