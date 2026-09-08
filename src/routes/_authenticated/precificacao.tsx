@@ -499,10 +499,10 @@ function NewRecipeTab({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar insumo…"
           />
-          <div className="grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+          <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
             <div className="space-y-2">
               <Label>Insumo</Label>
-              <Select value={selectedId} onValueChange={setSelectedId}>
+              <Select value={selectedId} onValueChange={pickItem}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
@@ -521,15 +521,38 @@ function NewRecipeTab({
                 value={qtyUsed}
                 inputMode="decimal"
                 onChange={(e) => setQtyUsed(e.target.value)}
-                placeholder={selected ? selected.unit : "0"}
+                placeholder="0"
               />
+            </div>
+            <div className="space-y-2">
+              <Label>Unidade</Label>
+              <Select value={qtyUnit} onValueChange={setQtyUnit}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {UNITS.map((u) => (
+                    <SelectItem key={u} value={u}>
+                      {u}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <Button onClick={addIngredient}>
               <Plus className="mr-1 size-4" /> Incluir
             </Button>
           </div>
-          {selected && (
+          {selected && incompatible && (
+            <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              Unidade incompatível: {qtyUnit} não pode ser convertido para {selected.unit}.
+            </p>
+          )}
+          {selected && !incompatible && (
             <p className="text-sm text-muted-foreground">
+              Ingrediente: {selected.name} — {fmtQty(selected.quantity)} {selected.unit} ·{" "}
+              {BRL(selected.price)}
+              <br />
               Disponível: {fmtQty(selected.quantity)} {selected.unit} por {BRL(selected.price)} →
               custo proporcional: <strong className="text-primary">{BRL(previewCost)}</strong>
             </p>
@@ -548,9 +571,11 @@ function NewRecipeTab({
                   className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm"
                 >
                   <span>
-                    <strong>{i.item_name}</strong> — {fmtQty(i.quantity_used)} · {BRL(i.cost)}
+                    <strong>{i.item_name}</strong> — {fmtQty(i.quantity_used)} {i.unit_used ?? ""} ·{" "}
+                    {BRL(i.cost)}
                   </span>
                   <Button
+
                     size="icon"
                     variant="ghost"
                     onClick={() =>
