@@ -381,9 +381,11 @@ function NewRecipeTab({
   );
 
   const selected = (items.data ?? []).find((i) => i.id === selectedId) ?? null;
+  const converted = selected ? convertUnit(num(qtyUsed), qtyUnit, selected.unit) : null;
+  const incompatible = Boolean(selected) && converted === null;
   const previewCost =
-    selected && Number(selected.quantity) > 0
-      ? (num(qtyUsed) / Number(selected.quantity)) * Number(selected.price)
+    selected && converted !== null && Number(selected.quantity) > 0
+      ? (converted / Number(selected.quantity)) * Number(selected.price)
       : 0;
 
   const totalCost = draft.ingredients.reduce((s, i) => s + i.cost, 0);
@@ -392,6 +394,12 @@ function NewRecipeTab({
   const profit = sale - unitCost;
   const margin = sale > 0 ? (profit / sale) * 100 : 0;
 
+  function pickItem(id: string) {
+    setSelectedId(id);
+    const item = (items.data ?? []).find((i) => i.id === id);
+    if (item) setQtyUnit(item.unit);
+  }
+
   function addIngredient() {
     if (!selected) {
       toast.error("Selecione um insumo.");
@@ -399,6 +407,10 @@ function NewRecipeTab({
     }
     if (num(qtyUsed) <= 0) {
       toast.error("Informe a quantidade usada.");
+      return;
+    }
+    if (converted === null) {
+      toast.error(`Unidade incompatível: não é possível converter ${qtyUnit} para ${selected.unit}.`);
       return;
     }
 
@@ -410,6 +422,7 @@ function NewRecipeTab({
           pricing_item_id: selected.id,
           item_name: selected.name,
           quantity_used: num(qtyUsed),
+          unit_used: qtyUnit,
           cost: Number(previewCost.toFixed(2)),
         },
       ],
@@ -417,6 +430,7 @@ function NewRecipeTab({
     setSelectedId("");
     setQtyUsed("");
   }
+
 
   const saveRecipe = useMutation({
     mutationFn: async () => {
