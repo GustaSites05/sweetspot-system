@@ -724,13 +724,16 @@ function RecipeRow({
   onDelete,
   onDuplicate,
   onSend,
+  onEdit,
 }: {
   recipe: Recipe;
   onSave: (r: Recipe) => void;
   onDelete: (id: string) => void;
   onDuplicate: () => void;
   onSend: () => void;
+  onEdit: () => void;
 }) {
+
   const [draft, setDraft] = useState(recipe);
   return (
     <article className="card-soft space-y-4 p-5">
