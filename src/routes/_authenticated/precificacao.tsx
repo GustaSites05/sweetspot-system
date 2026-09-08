@@ -381,9 +381,11 @@ function NewRecipeTab({
   );
 
   const selected = (items.data ?? []).find((i) => i.id === selectedId) ?? null;
+  const converted = selected ? convertUnit(num(qtyUsed), qtyUnit, selected.unit) : null;
+  const incompatible = Boolean(selected) && converted === null;
   const previewCost =
-    selected && Number(selected.quantity) > 0
-      ? (num(qtyUsed) / Number(selected.quantity)) * Number(selected.price)
+    selected && converted !== null && Number(selected.quantity) > 0
+      ? (converted / Number(selected.quantity)) * Number(selected.price)
       : 0;
 
   const totalCost = draft.ingredients.reduce((s, i) => s + i.cost, 0);
@@ -392,6 +394,12 @@ function NewRecipeTab({
   const profit = sale - unitCost;
   const margin = sale > 0 ? (profit / sale) * 100 : 0;
 
+  function pickItem(id: string) {
+    setSelectedId(id);
+    const item = (items.data ?? []).find((i) => i.id === id);
+    if (item) setQtyUnit(item.unit);
+  }
+
   function addIngredient() {
     if (!selected) {
       toast.error("Selecione um insumo.");
@@ -399,6 +407,10 @@ function NewRecipeTab({
     }
     if (num(qtyUsed) <= 0) {
       toast.error("Informe a quantidade usada.");
+      return;
+    }
+    if (converted === null) {
+      toast.error(`Unidade incompatível: não é possível converter ${qtyUnit} para ${selected.unit}.`);
       return;
     }
 
@@ -410,6 +422,7 @@ function NewRecipeTab({
           pricing_item_id: selected.id,
           item_name: selected.name,
           quantity_used: num(qtyUsed),
+          unit_used: qtyUnit,
           cost: Number(previewCost.toFixed(2)),
         },
       ],
@@ -417,6 +430,7 @@ function NewRecipeTab({
     setSelectedId("");
     setQtyUsed("");
   }
+
 
   const saveRecipe = useMutation({
     mutationFn: async () => {
@@ -442,9 +456,11 @@ function NewRecipeTab({
           pricing_item_id: i.pricing_item_id,
           item_name: i.item_name,
           quantity_used: i.quantity_used,
+          unit_used: i.unit_used ?? "UNIDADE",
           cost: i.cost,
         })),
       );
+
       if (ingError) throw ingError;
     },
     onSuccess: () => {
@@ -483,10 +499,10 @@ function NewRecipeTab({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar insumo…"
           />
-          <div className="grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+          <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
             <div className="space-y-2">
               <Label>Insumo</Label>
-              <Select value={selectedId} onValueChange={setSelectedId}>
+              <Select value={selectedId} onValueChange={pickItem}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
@@ -505,15 +521,38 @@ function NewRecipeTab({
                 value={qtyUsed}
                 inputMode="decimal"
                 onChange={(e) => setQtyUsed(e.target.value)}
-                placeholder={selected ? selected.unit : "0"}
+                placeholder="0"
               />
+            </div>
+            <div className="space-y-2">
+              <Label>Unidade</Label>
+              <Select value={qtyUnit} onValueChange={setQtyUnit}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {UNITS.map((u) => (
+                    <SelectItem key={u} value={u}>
+                      {u}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <Button onClick={addIngredient}>
               <Plus className="mr-1 size-4" /> Incluir
             </Button>
           </div>
-          {selected && (
+          {selected && incompatible && (
+            <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              Unidade incompatível: {qtyUnit} não pode ser convertido para {selected.unit}.
+            </p>
+          )}
+          {selected && !incompatible && (
             <p className="text-sm text-muted-foreground">
+              Ingrediente: {selected.name} — {fmtQty(selected.quantity)} {selected.unit} ·{" "}
+              {BRL(selected.price)}
+              <br />
               Disponível: {fmtQty(selected.quantity)} {selected.unit} por {BRL(selected.price)} →
               custo proporcional: <strong className="text-primary">{BRL(previewCost)}</strong>
             </p>
@@ -532,9 +571,11 @@ function NewRecipeTab({
                   className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm"
                 >
                   <span>
-                    <strong>{i.item_name}</strong> — {fmtQty(i.quantity_used)} · {BRL(i.cost)}
+                    <strong>{i.item_name}</strong> — {fmtQty(i.quantity_used)} {i.unit_used ?? ""} ·{" "}
+                    {BRL(i.cost)}
                   </span>
                   <Button
+
                     size="icon"
                     variant="ghost"
                     onClick={() =>
@@ -589,6 +630,10 @@ function MyRecipesTab({
   onDuplicate: (recipe: Recipe, ingredients: Ingredient[]) => void;
 }) {
   const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<{ recipe: Recipe; ingredients: Ingredient[] } | null>(
+    null,
+  );
+
 
   const recipes = useQuery({
     queryKey: ["recipes"],
@@ -632,7 +677,7 @@ function MyRecipesTab({
   async function loadIngredients(recipeId: string): Promise<Ingredient[]> {
     const { data, error } = await supabase
       .from("recipe_ingredients")
-      .select("pricing_item_id, item_name, quantity_used, cost")
+      .select("pricing_item_id, item_name, quantity_used, unit_used, cost")
       .eq("recipe_id", recipeId);
     if (error) throw error;
     return (data ?? []) as Ingredient[];
@@ -640,20 +685,9 @@ function MyRecipesTab({
 
   async function sendToWhatsApp(recipe: Recipe) {
     const ingredients = await loadIngredients(recipe.id);
-    const lines = [
-      `🍰 RECEITA: ${recipe.name}`,
-      `Rendimento: ${recipe.yield} unidade(s)`,
-      "",
-      "🧾 Ingredientes",
-      ...ingredients.map((i) => `- ${i.item_name}: ${fmtQty(i.quantity_used)} · ${BRL(i.cost)}`),
-      "",
-      `Custo total: ${BRL(recipe.total_cost)}`,
-      `Preço sugerido por unidade: ${BRL(recipe.unit_price)}`,
-      `Lucro por unidade: ${BRL(recipe.profit)}`,
-      `Margem: ${Number(recipe.profit_margin).toFixed(2)}%`,
-    ];
-    openWhatsApp(lines.join("\n"));
+    openWhatsApp(buildRecipeMessage({ ...recipe, ingredients }));
   }
+
 
   return (
     <div className="space-y-3">
@@ -668,11 +702,21 @@ function MyRecipesTab({
           onDelete={remove.mutate}
           onDuplicate={async () => onDuplicate(r, await loadIngredients(r.id))}
           onSend={() => sendToWhatsApp(r)}
+          onEdit={async () => setEditing({ recipe: r, ingredients: await loadIngredients(r.id) })}
         />
       ))}
+
+      {editing && (
+        <RecipeEditDialog
+          recipe={editing.recipe}
+          ingredients={editing.ingredients}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }
+
 
 function RecipeRow({
   recipe,
@@ -680,13 +724,16 @@ function RecipeRow({
   onDelete,
   onDuplicate,
   onSend,
+  onEdit,
 }: {
   recipe: Recipe;
   onSave: (r: Recipe) => void;
   onDelete: (id: string) => void;
   onDuplicate: () => void;
   onSend: () => void;
+  onEdit: () => void;
 }) {
+
   const [draft, setDraft] = useState(recipe);
   return (
     <article className="card-soft space-y-4 p-5">
@@ -724,6 +771,10 @@ function RecipeRow({
         <Button size="sm" variant="secondary" onClick={() => onSave(draft)}>
           <Save className="mr-1 size-4" /> Salvar
         </Button>
+        <Button size="sm" variant="secondary" onClick={onEdit}>
+          <Pencil className="mr-1 size-4" /> Editar
+        </Button>
+
         <Button size="sm" variant="secondary" onClick={onDuplicate}>
           <Copy className="mr-1 size-4" /> Duplicar receita
         </Button>
@@ -741,5 +792,278 @@ function RecipeRow({
         </Button>
       </div>
     </article>
+  );
+}
+
+/* ---------------------- Modal de edição de receita ---------------------- */
+
+function RecipeEditDialog({
+  recipe,
+  ingredients,
+  onClose,
+}: {
+  recipe: Recipe;
+  ingredients: Ingredient[];
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState(recipe.name);
+  const [yieldQty, setYieldQty] = useState(String(recipe.yield));
+  const [rows, setRows] = useState<Ingredient[]>(ingredients);
+  const [selectedId, setSelectedId] = useState("");
+  const [qty, setQty] = useState("");
+  const [unit, setUnit] = useState("UNIDADE");
+
+  const items = useQuery({
+    queryKey: ["pricing_items"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("pricing_items")
+        .select("id, name, quantity, unit, price")
+        .order("name");
+      if (error) throw error;
+      return (data ?? []) as PricingItem[];
+    },
+  });
+
+  const costFor = (itemId: string | null, quantity: number, from: string) => {
+    const item = (items.data ?? []).find((i) => i.id === itemId);
+    if (!item || Number(item.quantity) <= 0) return null;
+    const converted = convertUnit(quantity, from, item.unit);
+    if (converted === null) return null;
+    return Number(((converted / Number(item.quantity)) * Number(item.price)).toFixed(2));
+  };
+
+  const totalCost = rows.reduce((s, i) => s + Number(i.cost), 0);
+  const yieldNum = Math.max(0, Math.floor(num(yieldQty)));
+  const { unitCost, sale } = calcSalePrice(totalCost, yieldNum);
+  const profit = sale - unitCost;
+  const margin = sale > 0 ? (profit / sale) * 100 : 0;
+
+  function addRow() {
+    const item = (items.data ?? []).find((i) => i.id === selectedId);
+    if (!item) {
+      toast.error("Selecione um insumo.");
+      return;
+    }
+    if (num(qty) <= 0) {
+      toast.error("Informe a quantidade usada.");
+      return;
+    }
+    const cost = costFor(item.id, num(qty), unit);
+    if (cost === null) {
+      toast.error(`Unidade incompatível: ${unit} → ${item.unit}.`);
+      return;
+    }
+
+    setRows([
+      ...rows,
+      {
+        pricing_item_id: item.id,
+        item_name: item.name,
+        quantity_used: num(qty),
+        unit_used: unit,
+        cost,
+      },
+    ]);
+    setSelectedId("");
+    setQty("");
+  }
+
+  function updateRow(idx: number, patch: Partial<Ingredient>) {
+    setRows((prev) =>
+      prev.map((r, n) => {
+        if (n !== idx) return r;
+        const next = { ...r, ...patch };
+        const cost = costFor(next.pricing_item_id, Number(next.quantity_used), next.unit_used ?? "UNIDADE");
+        return { ...next, cost: cost ?? r.cost };
+      }),
+    );
+  }
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!name.trim()) throw new Error("Informe o nome da receita.");
+      if (yieldNum <= 0) throw new Error("Informe o rendimento.");
+      if (rows.length === 0) throw new Error("Adicione pelo menos um ingrediente.");
+      const { error } = await supabase
+        .from("recipes")
+        .update({
+          name: name.trim(),
+          yield: yieldNum,
+          total_cost: Number(totalCost.toFixed(2)),
+          unit_price: Number(sale.toFixed(2)),
+          profit: Number(profit.toFixed(2)),
+          profit_margin: Number(margin.toFixed(2)),
+        })
+        .eq("id", recipe.id);
+      if (error) throw error;
+
+      const { error: delError } = await supabase
+        .from("recipe_ingredients")
+        .delete()
+        .eq("recipe_id", recipe.id);
+      if (delError) throw delError;
+
+      const { error: insError } = await supabase.from("recipe_ingredients").insert(
+        rows.map((i) => ({
+          recipe_id: recipe.id,
+          pricing_item_id: i.pricing_item_id,
+          item_name: i.item_name,
+          quantity_used: i.quantity_used,
+          unit_used: i.unit_used ?? "UNIDADE",
+          cost: i.cost,
+        })),
+      );
+      if (insError) throw insError;
+    },
+    onSuccess: () => {
+      toast.success("Receita atualizada!");
+      queryClient.invalidateQueries({ queryKey: ["recipes"] });
+      onClose();
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao salvar receita."),
+  });
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Editar receita</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+            <div className="space-y-1">
+              <Label>Nome da receita</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label>Rendimento</Label>
+              <Input
+                value={yieldQty}
+                inputMode="numeric"
+                onChange={(e) => setYieldQty(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Ingredientes</Label>
+            {rows.length === 0 && (
+              <p className="text-sm text-muted-foreground">Nenhum ingrediente.</p>
+            )}
+            {rows.map((r, idx) => (
+              <div
+                key={`${r.item_name}-${idx}`}
+                className="grid items-end gap-2 rounded-lg border border-border p-3 sm:grid-cols-[2fr_1fr_1fr_auto]"
+              >
+                <span className="text-sm font-semibold">{r.item_name}</span>
+                <Input
+                  value={String(r.quantity_used)}
+                  inputMode="decimal"
+                  onChange={(e) => updateRow(idx, { quantity_used: num(e.target.value) })}
+                />
+                <Select
+                  value={r.unit_used ?? "UNIDADE"}
+                  onValueChange={(u) => updateRow(idx, { unit_used: u })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {UNITS.map((u) => (
+                      <SelectItem key={u} value={u}>
+                        {u}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-primary">{BRL(r.cost)}</span>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setRows(rows.filter((_, n) => n !== idx))}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid items-end gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]">
+            <div className="space-y-1">
+              <Label>Adicionar insumo</Label>
+              <Select
+                value={selectedId}
+                onValueChange={(id) => {
+                  setSelectedId(id);
+                  const item = (items.data ?? []).find((i) => i.id === id);
+                  if (item) setUnit(item.unit);
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(items.data ?? []).map((i) => (
+                    <SelectItem key={i.id} value={i.id}>
+                      {i.name} — {fmtQty(i.quantity)} {i.unit} · {BRL(i.price)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Input
+              value={qty}
+              inputMode="decimal"
+              placeholder="Qtd."
+              onChange={(e) => setQty(e.target.value)}
+            />
+            <Select value={unit} onValueChange={setUnit}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {UNITS.map((u) => (
+                  <SelectItem key={u} value={u}>
+                    {u}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button variant="secondary" onClick={addRow}>
+              <Plus className="size-4" />
+            </Button>
+          </div>
+
+          <div className="grid gap-2 text-sm sm:grid-cols-4">
+            <span className="rounded-lg bg-secondary px-3 py-2">
+              Custo total: <strong>{BRL(totalCost)}</strong>
+            </span>
+            <span className="rounded-lg bg-primary/10 px-3 py-2 text-primary">
+              Preço unitário: <strong>{BRL(sale)}</strong>
+            </span>
+            <span className="rounded-lg bg-success/12 px-3 py-2 text-success">
+              Lucro: <strong>{BRL(profit)}</strong>
+            </span>
+            <span className="rounded-lg bg-secondary px-3 py-2">
+              Margem: <strong>{margin.toFixed(2)}%</strong>
+            </span>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button onClick={() => save.mutate()} disabled={save.isPending}>
+              <Save className="mr-1 size-4" /> Salvar alterações
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
