@@ -771,6 +771,10 @@ function RecipeRow({
         <Button size="sm" variant="secondary" onClick={() => onSave(draft)}>
           <Save className="mr-1 size-4" /> Salvar
         </Button>
+        <Button size="sm" variant="secondary" onClick={onEdit}>
+          <Pencil className="mr-1 size-4" /> Editar
+        </Button>
+
         <Button size="sm" variant="secondary" onClick={onDuplicate}>
           <Copy className="mr-1 size-4" /> Duplicar receita
         </Button>
