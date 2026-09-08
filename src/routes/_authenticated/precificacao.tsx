@@ -673,7 +673,7 @@ function MyRecipesTab({
   async function loadIngredients(recipeId: string): Promise<Ingredient[]> {
     const { data, error } = await supabase
       .from("recipe_ingredients")
-      .select("pricing_item_id, item_name, quantity_used, cost")
+      .select("pricing_item_id, item_name, quantity_used, unit_used, cost")
       .eq("recipe_id", recipeId);
     if (error) throw error;
     return (data ?? []) as Ingredient[];
@@ -681,20 +681,9 @@ function MyRecipesTab({
 
   async function sendToWhatsApp(recipe: Recipe) {
     const ingredients = await loadIngredients(recipe.id);
-    const lines = [
-      `🍰 RECEITA: ${recipe.name}`,
-      `Rendimento: ${recipe.yield} unidade(s)`,
-      "",
-      "🧾 Ingredientes",
-      ...ingredients.map((i) => `- ${i.item_name}: ${fmtQty(i.quantity_used)} · ${BRL(i.cost)}`),
-      "",
-      `Custo total: ${BRL(recipe.total_cost)}`,
-      `Preço sugerido por unidade: ${BRL(recipe.unit_price)}`,
-      `Lucro por unidade: ${BRL(recipe.profit)}`,
-      `Margem: ${Number(recipe.profit_margin).toFixed(2)}%`,
-    ];
-    openWhatsApp(lines.join("\n"));
+    openWhatsApp(buildRecipeMessage({ ...recipe, ingredients }));
   }
+
 
   return (
     <div className="space-y-3">
