@@ -13,12 +13,12 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/_authenticated/adicionais")({
   head: () => ({
     meta: [
-      { title: "Adicionais — Lo Confeitaria" },
+      { title: "Adicionais — Doce Vanilla" },
       {
         name: "description",
         content: "Tabela de preços dos adicionais por tamanho em fatias e quantidade de camadas.",
       },
-      { property: "og:title", content: "Adicionais — Lo Confeitaria" },
+      { property: "og:title", content: "Adicionais — Doce Vanilla" },
       { property: "og:description", content: "Preços por tamanho em fatias e camadas." },
     ],
   }),

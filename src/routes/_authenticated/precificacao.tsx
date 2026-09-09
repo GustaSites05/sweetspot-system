@@ -29,12 +29,12 @@ import {
 export const Route = createFileRoute("/_authenticated/precificacao")({
   head: () => ({
     meta: [
-      { title: "Precificação — Lo Confeitaria" },
+      { title: "Precificação — Doce Vanilla" },
       {
         name: "description",
         content: "Cadastre insumos, monte receitas e calcule custo, preço de venda e lucro.",
       },
-      { property: "og:title", content: "Precificação — Lo Confeitaria" },
+      { property: "og:title", content: "Precificação — Doce Vanilla" },
       { property: "og:description", content: "Custo de receitas, preço sugerido e margem." },
     ],
   }),

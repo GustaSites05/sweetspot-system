@@ -64,7 +64,7 @@ function AppLayout() {
             <span className="flex size-9 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground">
               <Cake className="size-5" />
             </span>
-            <span className="font-display text-lg">Lo Confeitaria</span>
+            <span className="font-display text-lg">Doce Vanilla</span>
           </div>
           <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Fechar menu">
             <X className="size-5" />
@@ -100,7 +100,7 @@ function AppLayout() {
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Abrir menu">
             <Menu className="size-5" />
           </Button>
-          <span className="font-display text-lg">Lo Confeitaria</span>
+          <span className="font-display text-lg">Doce Vanilla</span>
         </header>
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />

@@ -19,12 +19,12 @@ import {
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Lo Confeitaria" },
+      { title: "Dashboard — Doce Vanilla" },
       {
         name: "description",
         content: "Próximas entregas, alertas de estoque crítico e resumo financeiro da confeitaria.",
       },
-      { property: "og:title", content: "Dashboard — Lo Confeitaria" },
+      { property: "og:title", content: "Dashboard — Doce Vanilla" },
       {
         property: "og:description",
         content: "Próximas entregas, estoque crítico e resumo financeiro.",
@@ -100,7 +100,10 @@ function Dashboard() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao excluir."),
   });
 
-  const list = budgets.data ?? [];
+  const all = budgets.data ?? [];
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const list = all.filter((b) => b.event_date != null && b.event_date >= todayStr);
   const PER_PAGE = 6;
   const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(currentPage, totalPages);

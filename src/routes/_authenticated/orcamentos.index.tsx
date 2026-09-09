@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +32,7 @@ type BudgetRow = {
 
 function BudgetList() {
   const queryClient = useQueryClient();
+  const [currentPage, setCurrentPage] = useState(1);
   const budgets = useQuery({
     queryKey: ["budgets"],
     queryFn: async () => {
@@ -57,6 +59,12 @@ function BudgetList() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao excluir."),
   });
 
+  const list = budgets.data ?? [];
+  const PER_PAGE = 10;
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const page = Math.min(currentPage, totalPages);
+  const paged = list.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
+
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -78,7 +86,7 @@ function BudgetList() {
       )}
 
       <div className="grid gap-3 md:grid-cols-2">
-        {(budgets.data ?? []).map((b) => (
+        {paged.map((b) => (
           <article key={b.id} className="card-soft space-y-2 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -121,6 +129,42 @@ function BudgetList() {
           </article>
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-1">
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={page === 1}
+              onClick={() => setCurrentPage(page - 1)}
+            >
+              ← Anterior
+            </Button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <Button
+                key={p}
+                size="sm"
+                variant={p === page ? "default" : "secondary"}
+                onClick={() => setCurrentPage(p)}
+              >
+                {p}
+              </Button>
+            ))}
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={page === totalPages}
+              onClick={() => setCurrentPage(page + 1)}
+            >
+              Próxima →
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Página {page} de {totalPages}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
