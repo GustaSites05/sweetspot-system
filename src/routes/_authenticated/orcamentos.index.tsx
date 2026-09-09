@@ -59,6 +59,12 @@ function BudgetList() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao excluir."),
   });
 
+  const list = budgets.data ?? [];
+  const PER_PAGE = 10;
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const page = Math.min(currentPage, totalPages);
+  const paged = list.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
+
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
