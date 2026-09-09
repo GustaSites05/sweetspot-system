@@ -32,6 +32,7 @@ type BudgetRow = {
 
 function BudgetList() {
   const queryClient = useQueryClient();
+  const [currentPage, setCurrentPage] = useState(1);
   const budgets = useQuery({
     queryKey: ["budgets"],
     queryFn: async () => {
@@ -79,7 +80,7 @@ function BudgetList() {
       )}
 
       <div className="grid gap-3 md:grid-cols-2">
-        {(budgets.data ?? []).map((b) => (
+        {paged.map((b) => (
           <article key={b.id} className="card-soft space-y-2 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
