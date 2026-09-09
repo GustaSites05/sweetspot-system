@@ -20,12 +20,12 @@ import {
 export const Route = createFileRoute("/_authenticated/cadastros")({
   head: () => ({
     meta: [
-      { title: "Cadastros — Lo Confeitaria" },
+      { title: "Cadastros — Doce Vanilla" },
       {
         name: "description",
         content: "Cadastre tipos de bolo, recheios, massas e sabores usados nos orçamentos.",
       },
-      { property: "og:title", content: "Cadastros — Lo Confeitaria" },
+      { property: "og:title", content: "Cadastros — Doce Vanilla" },
       { property: "og:description", content: "Tipos de bolo, recheios, massas e sabores." },
     ],
   }),

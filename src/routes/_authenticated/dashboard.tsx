@@ -19,12 +19,12 @@ import {
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Lo Confeitaria" },
+      { title: "Dashboard — Doce Vanilla" },
       {
         name: "description",
         content: "Próximas entregas, alertas de estoque crítico e resumo financeiro da confeitaria.",
       },
-      { property: "og:title", content: "Dashboard — Lo Confeitaria" },
+      { property: "og:title", content: "Dashboard — Doce Vanilla" },
       {
         property: "og:description",
         content: "Próximas entregas, estoque crítico e resumo financeiro.",

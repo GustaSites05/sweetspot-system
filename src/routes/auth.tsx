@@ -12,10 +12,10 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Entrar — Lo Confeitaria" },
-      { name: "description", content: "Acesse o painel de gestão da Lo Confeitaria." },
-      { property: "og:title", content: "Entrar — Lo Confeitaria" },
-      { property: "og:description", content: "Acesse o painel de gestão da Lo Confeitaria." },
+      { title: "Entrar — Doce Vanilla" },
+      { name: "description", content: "Acesse o painel de gestão da Doce Vanilla." },
+      { property: "og:title", content: "Entrar — Doce Vanilla" },
+      { property: "og:description", content: "Acesse o painel de gestão da Doce Vanilla." },
     ],
   }),
   component: AuthPage,
@@ -70,7 +70,7 @@ function AuthPage() {
           <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground">
             <Cake className="size-7" />
           </span>
-          <h1 className="font-display text-3xl">Lo Confeitaria</h1>
+          <h1 className="font-display text-3xl">Doce Vanilla</h1>
           <p className="mt-1 text-sm text-muted-foreground">Gestão de orçamentos e produção</p>
         </div>
 

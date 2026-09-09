@@ -13,12 +13,12 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/_authenticated/produtos")({
   head: () => ({
     meta: [
-      { title: "Produtos — Lo Confeitaria" },
+      { title: "Produtos — Doce Vanilla" },
       {
         name: "description",
         content: "Catálogo base de produtos da confeitaria com preço unitário.",
       },
-      { property: "og:title", content: "Produtos — Lo Confeitaria" },
+      { property: "og:title", content: "Produtos — Doce Vanilla" },
       { property: "og:description", content: "Catálogo de produtos com preço unitário." },
     ],
   }),

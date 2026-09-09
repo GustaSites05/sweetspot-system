@@ -22,12 +22,12 @@ import {
 export const Route = createFileRoute("/_authenticated/estoque")({
   head: () => ({
     meta: [
-      { title: "Estoque — Lo Confeitaria" },
+      { title: "Estoque — Doce Vanilla" },
       {
         name: "description",
         content: "Controle de estoque de ingredientes e utensílios com alertas de itens zerados.",
       },
-      { property: "og:title", content: "Estoque — Lo Confeitaria" },
+      { property: "og:title", content: "Estoque — Doce Vanilla" },
       { property: "og:description", content: "Controle de ingredientes e utensílios." },
     ],
   }),

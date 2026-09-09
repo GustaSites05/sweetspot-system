@@ -13,12 +13,12 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/_authenticated/clientes")({
   head: () => ({
     meta: [
-      { title: "Clientes — Lo Confeitaria" },
+      { title: "Clientes — Doce Vanilla" },
       {
         name: "description",
         content: "Cadastro de clientes com histórico de orçamentos feitos e pagos.",
       },
-      { property: "og:title", content: "Clientes — Lo Confeitaria" },
+      { property: "og:title", content: "Clientes — Doce Vanilla" },
       { property: "og:description", content: "Cadastro de clientes e histórico de orçamentos." },
     ],
   }),
