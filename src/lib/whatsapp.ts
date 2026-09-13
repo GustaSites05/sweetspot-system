@@ -61,8 +61,12 @@ export function buildBudgetMessage(budget: BudgetLike, items: BudgetItemLike[]):
         if (d?.dough_name) lines.push(`  - Massa: ${d.dough_name}`);
       }
       if (it.has_flavor) {
-        const f = asObj<{ flavor_name: string }>(it.flavor_selection);
-        if (f?.flavor_name) lines.push(`  - Sabor: ${f.flavor_name}`);
+        const list = Array.isArray(it.flavor_selection)
+          ? asArray<{ flavor_name: string }>(it.flavor_selection)
+          : [asObj<{ flavor_name: string }>(it.flavor_selection)].filter(Boolean as unknown as (v: unknown) => boolean) as { flavor_name: string }[];
+        const names = list.map((f) => f?.flavor_name).filter(Boolean);
+        if (names.length === 1) lines.push(`  - Sabor: ${names[0]}`);
+        else if (names.length > 1) lines.push(`  - Sabores: ${names.join(", ")}`);
       }
       if (it.has_additional) {
         const a = asObj<{

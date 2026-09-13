@@ -42,7 +42,7 @@ export type ItemDraft = {
   has_additional: boolean;
   filling_selections: { layer: number; filling_id: string; filling_name: string }[];
   dough_selection: { dough_id: string; dough_name: string } | null;
-  flavor_selection: { flavor_id: string; flavor_name: string } | null;
+  flavor_selection: { flavor_id: string; flavor_name: string }[];
   additional_selection: {
     additional_id: string;
     additional_name: string;
@@ -53,6 +53,12 @@ export type ItemDraft = {
 };
 
 const itemTotal = (i: ItemDraft) => (i.unit_price + i.additional_price) * i.quantity;
+
+function normalizeFlavors(raw: unknown): ItemDraft["flavor_selection"] {
+  if (Array.isArray(raw)) return raw as ItemDraft["flavor_selection"];
+  if (raw && typeof raw === "object") return [raw as { flavor_id: string; flavor_name: string }];
+  return [];
+}
 
 const emptyItem = (): ItemDraft => ({
   product_id: null,
@@ -66,7 +72,7 @@ const emptyItem = (): ItemDraft => ({
   has_additional: false,
   filling_selections: [],
   dough_selection: null,
-  flavor_selection: null,
+  flavor_selection: [],
   additional_selection: null,
 });
 
@@ -162,7 +168,7 @@ export function BudgetEditor({ budgetId }: { budgetId?: string }) {
             ? (it['filling_selections'] as ItemDraft["filling_selections"])
             : [],
           dough_selection: (it['dough_selection'] as ItemDraft["dough_selection"]) ?? null,
-          flavor_selection: (it['flavor_selection'] as ItemDraft["flavor_selection"]) ?? null,
+          flavor_selection: normalizeFlavors(it['flavor_selection']),
           additional_selection:
             (it['additional_selection'] as ItemDraft["additional_selection"]) ?? null,
         };
@@ -394,9 +400,10 @@ export function BudgetEditor({ budgetId }: { budgetId?: string }) {
                         Massa: <strong>{i.dough_selection.dough_name}</strong>
                       </li>
                     )}
-                    {i.has_flavor && i.flavor_selection && (
+                    {i.has_flavor && i.flavor_selection.length > 0 && (
                       <li>
-                        Sabor: <strong>{i.flavor_selection.flavor_name}</strong>
+                        {i.flavor_selection.length > 1 ? "Sabores" : "Sabor"}:{" "}
+                        <strong>{i.flavor_selection.map((f) => f.flavor_name).join(", ")}</strong>
                       </li>
                     )}
                     {i.has_additional && i.additional_selection && (
@@ -625,8 +632,8 @@ function ItemModal({
       toast.error("Escolha a massa.");
       return;
     }
-    if (draft.has_flavor && !draft.flavor_selection) {
-      toast.error("Escolha o sabor.");
+    if (draft.has_flavor && draft.flavor_selection.length === 0) {
+      toast.error("Escolha pelo menos um sabor.");
       return;
     }
     if (draft.has_additional && !additional) {
@@ -751,29 +758,38 @@ function ItemModal({
             onChange={(has_flavor) => setDraft({ ...draft, has_flavor })}
           >
             <div className="space-y-2">
-              <Label>Sabor</Label>
-              <Select
-                value={draft.flavor_selection?.flavor_id ?? ""}
-                onValueChange={(id) => {
-                  const f = flavors.find((x) => x.id === id);
-                  if (!f) return;
-                  setDraft({
-                    ...draft,
-                    flavor_selection: { flavor_id: f.id, flavor_name: f.name },
-                  });
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  {flavors.map((f) => (
-                    <SelectItem key={f.id} value={f.id}>
+              <Label>Sabores (pode escolher mais de um)</Label>
+              {draft.flavor_selection.length > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  Selecionados: {draft.flavor_selection.map((f) => f.flavor_name).join(", ")}
+                </p>
+              )}
+              <div className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2">
+                {flavors.map((f) => {
+                  const checked = draft.flavor_selection.some((s) => s.flavor_id === f.id);
+                  return (
+                    <label key={f.id} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        checked={checked}
+                        onChange={() =>
+                          setDraft({
+                            ...draft,
+                            flavor_selection: checked
+                              ? draft.flavor_selection.filter((s) => s.flavor_id !== f.id)
+                              : [
+                                  ...draft.flavor_selection,
+                                  { flavor_id: f.id, flavor_name: f.name },
+                                ],
+                          })
+                        }
+                      />
                       {f.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </ToggleBlock>
 
