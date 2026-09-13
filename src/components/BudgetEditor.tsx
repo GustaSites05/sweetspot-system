@@ -54,6 +54,12 @@ export type ItemDraft = {
 
 const itemTotal = (i: ItemDraft) => (i.unit_price + i.additional_price) * i.quantity;
 
+function normalizeFlavors(raw: unknown): ItemDraft["flavor_selection"] {
+  if (Array.isArray(raw)) return raw as ItemDraft["flavor_selection"];
+  if (raw && typeof raw === "object") return [raw as { flavor_id: string; flavor_name: string }];
+  return [];
+}
+
 const emptyItem = (): ItemDraft => ({
   product_id: null,
   product_name: "",
@@ -223,7 +229,6 @@ export function BudgetEditor({ budgetId }: { budgetId?: string }) {
             filling_selections: i.has_filling ? i.filling_selections : null,
             dough_selection: i.has_dough ? i.dough_selection : null,
             flavor_selection: i.has_flavor ? i.flavor_selection : null,
-            flavor_ids: i.has_flavor ? i.flavor_selection.map((f) => f.flavor_id) : null,
             additional_selection: i.has_additional ? i.additional_selection : null,
           })),
         );
