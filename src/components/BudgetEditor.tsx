@@ -42,7 +42,7 @@ export type ItemDraft = {
   has_additional: boolean;
   filling_selections: { layer: number; filling_id: string; filling_name: string }[];
   dough_selection: { dough_id: string; dough_name: string } | null;
-  flavor_selection: { flavor_id: string; flavor_name: string } | null;
+  flavor_selection: { flavor_id: string; flavor_name: string }[];
   additional_selection: {
     additional_id: string;
     additional_name: string;
@@ -66,7 +66,7 @@ const emptyItem = (): ItemDraft => ({
   has_additional: false,
   filling_selections: [],
   dough_selection: null,
-  flavor_selection: null,
+  flavor_selection: [],
   additional_selection: null,
 });
 
@@ -162,7 +162,7 @@ export function BudgetEditor({ budgetId }: { budgetId?: string }) {
             ? (it['filling_selections'] as ItemDraft["filling_selections"])
             : [],
           dough_selection: (it['dough_selection'] as ItemDraft["dough_selection"]) ?? null,
-          flavor_selection: (it['flavor_selection'] as ItemDraft["flavor_selection"]) ?? null,
+          flavor_selection: normalizeFlavors(it['flavor_selection']),
           additional_selection:
             (it['additional_selection'] as ItemDraft["additional_selection"]) ?? null,
         };
@@ -223,6 +223,7 @@ export function BudgetEditor({ budgetId }: { budgetId?: string }) {
             filling_selections: i.has_filling ? i.filling_selections : null,
             dough_selection: i.has_dough ? i.dough_selection : null,
             flavor_selection: i.has_flavor ? i.flavor_selection : null,
+            flavor_ids: i.has_flavor ? i.flavor_selection.map((f) => f.flavor_id) : null,
             additional_selection: i.has_additional ? i.additional_selection : null,
           })),
         );
@@ -394,9 +395,10 @@ export function BudgetEditor({ budgetId }: { budgetId?: string }) {
                         Massa: <strong>{i.dough_selection.dough_name}</strong>
                       </li>
                     )}
-                    {i.has_flavor && i.flavor_selection && (
+                    {i.has_flavor && i.flavor_selection.length > 0 && (
                       <li>
-                        Sabor: <strong>{i.flavor_selection.flavor_name}</strong>
+                        {i.flavor_selection.length > 1 ? "Sabores" : "Sabor"}:{" "}
+                        <strong>{i.flavor_selection.map((f) => f.flavor_name).join(", ")}</strong>
                       </li>
                     )}
                     {i.has_additional && i.additional_selection && (
