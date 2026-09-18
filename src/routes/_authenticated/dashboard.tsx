@@ -165,10 +165,35 @@ function Dashboard() {
         <p className="text-sm text-muted-foreground">Visão geral do seu dia a dia na confeitaria.</p>
       </header>
 
+      <section className="card-soft flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="icon" onClick={goPrevMonth} aria-label="Mês anterior">
+            <ChevronLeft className="size-4" />
+          </Button>
+          <div className="min-w-[180px] text-center">
+            <p className="font-display text-lg leading-tight">
+              {MONTHS[selectedMonth]} {selectedYear}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {monthBudgets.length}{" "}
+              {monthBudgets.length === 1 ? "orçamento" : "orçamentos"} no mês
+            </p>
+          </div>
+          <Button variant="secondary" size="icon" onClick={goNextMonth} aria-label="Próximo mês">
+            <ChevronRight className="size-4" />
+          </Button>
+        </div>
+        {!isCurrentMonth && (
+          <Button variant="ghost" size="sm" onClick={goCurrentMonth}>
+            Voltar para o mês atual
+          </Button>
+        )}
+      </section>
+
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard label="Pendentes (Enviado)" value={BRL(pending)} tone="warning" />
         <SummaryCard label="Pagos" value={BRL(paid)} tone="success" />
-        <SummaryCard label="Total previsto" value={BRL(pending + paid)} tone="primary" />
+        <SummaryCard label="Total previsto" value={BRL(totalMonth)} tone="primary" />
       </section>
 
       <section className="space-y-4">
