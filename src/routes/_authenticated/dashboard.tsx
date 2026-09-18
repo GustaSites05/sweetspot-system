@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { toast } from "sonner";
-import { AlertTriangle, CalendarClock, Eye, Trash2, Wallet } from "lucide-react";
+import { AlertTriangle, CalendarClock, ChevronLeft, ChevronRight, Eye, Trash2, Wallet } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { BRL, fmtDate, fmtQty, fmtTime } from "@/lib/format";
@@ -44,10 +44,18 @@ type BudgetRow = {
   customers: { name: string } | null;
 };
 
+const MONTHS = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+];
+
 function Dashboard() {
   const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
 
+  const now = new Date();
+  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth()); // 0-11
 
   const budgets = useQuery({
     queryKey: ["dashboard", "budgets"],
@@ -103,17 +111,51 @@ function Dashboard() {
   const all = budgets.data ?? [];
   const today = new Date();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  // Entregas futuras (independente do mês selecionado)
   const list = all.filter((b) => b.event_date != null && b.event_date >= todayStr);
   const PER_PAGE = 6;
   const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(currentPage, totalPages);
   const paged = list.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
-  const pending = list
+
+  // Filtro financeiro pelo mês/ano selecionados (event_date no formato YYYY-MM-DD)
+  const monthPrefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}`;
+  const monthBudgets = all.filter(
+    (b) => b.event_date != null && b.event_date.startsWith(monthPrefix),
+  );
+  const pending = monthBudgets
     .filter((b) => b.status === "Enviado")
     .reduce((s, b) => s + Number(b.total_value), 0);
-  const paid = list
+  const paid = monthBudgets
     .filter((b) => b.status === "Pagamento Realizado")
     .reduce((s, b) => s + Number(b.total_value), 0);
+  const totalMonth = monthBudgets.reduce((s, b) => s + Number(b.total_value), 0);
+
+  const goPrevMonth = () => {
+    setCurrentPage(1);
+    if (selectedMonth === 0) {
+      setSelectedMonth(11);
+      setSelectedYear((y) => y - 1);
+    } else {
+      setSelectedMonth((m) => m - 1);
+    }
+  };
+  const goNextMonth = () => {
+    setCurrentPage(1);
+    if (selectedMonth === 11) {
+      setSelectedMonth(0);
+      setSelectedYear((y) => y + 1);
+    } else {
+      setSelectedMonth((m) => m + 1);
+    }
+  };
+  const goCurrentMonth = () => {
+    setCurrentPage(1);
+    setSelectedMonth(now.getMonth());
+    setSelectedYear(now.getFullYear());
+  };
+  const isCurrentMonth =
+    selectedMonth === now.getMonth() && selectedYear === now.getFullYear();
 
 
   return (
@@ -123,10 +165,35 @@ function Dashboard() {
         <p className="text-sm text-muted-foreground">Visão geral do seu dia a dia na confeitaria.</p>
       </header>
 
+      <section className="card-soft flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="icon" onClick={goPrevMonth} aria-label="Mês anterior">
+            <ChevronLeft className="size-4" />
+          </Button>
+          <div className="min-w-[180px] text-center">
+            <p className="font-display text-lg leading-tight">
+              {MONTHS[selectedMonth]} {selectedYear}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {monthBudgets.length}{" "}
+              {monthBudgets.length === 1 ? "orçamento" : "orçamentos"} no mês
+            </p>
+          </div>
+          <Button variant="secondary" size="icon" onClick={goNextMonth} aria-label="Próximo mês">
+            <ChevronRight className="size-4" />
+          </Button>
+        </div>
+        {!isCurrentMonth && (
+          <Button variant="ghost" size="sm" onClick={goCurrentMonth}>
+            Voltar para o mês atual
+          </Button>
+        )}
+      </section>
+
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard label="Pendentes (Enviado)" value={BRL(pending)} tone="warning" />
         <SummaryCard label="Pagos" value={BRL(paid)} tone="success" />
-        <SummaryCard label="Total previsto" value={BRL(pending + paid)} tone="primary" />
+        <SummaryCard label="Total previsto" value={BRL(totalMonth)} tone="primary" />
       </section>
 
       <section className="space-y-4">
