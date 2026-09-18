@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { toast } from "sonner";
-import { AlertTriangle, CalendarClock, Eye, Trash2, Wallet } from "lucide-react";
+import { AlertTriangle, CalendarClock, ChevronLeft, ChevronRight, Eye, Trash2, Wallet } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { BRL, fmtDate, fmtQty, fmtTime } from "@/lib/format";
