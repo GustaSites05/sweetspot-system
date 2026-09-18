@@ -111,17 +111,51 @@ function Dashboard() {
   const all = budgets.data ?? [];
   const today = new Date();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  // Entregas futuras (independente do mês selecionado)
   const list = all.filter((b) => b.event_date != null && b.event_date >= todayStr);
   const PER_PAGE = 6;
   const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(currentPage, totalPages);
   const paged = list.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
-  const pending = list
+
+  // Filtro financeiro pelo mês/ano selecionados (event_date no formato YYYY-MM-DD)
+  const monthPrefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}`;
+  const monthBudgets = all.filter(
+    (b) => b.event_date != null && b.event_date.startsWith(monthPrefix),
+  );
+  const pending = monthBudgets
     .filter((b) => b.status === "Enviado")
     .reduce((s, b) => s + Number(b.total_value), 0);
-  const paid = list
+  const paid = monthBudgets
     .filter((b) => b.status === "Pagamento Realizado")
     .reduce((s, b) => s + Number(b.total_value), 0);
+  const totalMonth = monthBudgets.reduce((s, b) => s + Number(b.total_value), 0);
+
+  const goPrevMonth = () => {
+    setCurrentPage(1);
+    if (selectedMonth === 0) {
+      setSelectedMonth(11);
+      setSelectedYear((y) => y - 1);
+    } else {
+      setSelectedMonth((m) => m - 1);
+    }
+  };
+  const goNextMonth = () => {
+    setCurrentPage(1);
+    if (selectedMonth === 11) {
+      setSelectedMonth(0);
+      setSelectedYear((y) => y + 1);
+    } else {
+      setSelectedMonth((m) => m + 1);
+    }
+  };
+  const goCurrentMonth = () => {
+    setCurrentPage(1);
+    setSelectedMonth(now.getMonth());
+    setSelectedYear(now.getFullYear());
+  };
+  const isCurrentMonth =
+    selectedMonth === now.getMonth() && selectedYear === now.getFullYear();
 
 
   return (
