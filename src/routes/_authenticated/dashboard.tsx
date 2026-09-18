@@ -44,10 +44,18 @@ type BudgetRow = {
   customers: { name: string } | null;
 };
 
+const MONTHS = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+];
+
 function Dashboard() {
   const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
 
+  const now = new Date();
+  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth()); // 0-11
 
   const budgets = useQuery({
     queryKey: ["dashboard", "budgets"],
