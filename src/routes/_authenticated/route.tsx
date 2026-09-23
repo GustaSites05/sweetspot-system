@@ -77,7 +77,7 @@ function AppLayout() {
               key={to}
               to={to}
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-sidebar-accent"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-sidebar-accent"
               activeProps={{ className: "bg-sidebar-primary text-sidebar-primary-foreground" }}
             >
               <Icon className="size-4" />
@@ -88,7 +88,7 @@ function AppLayout() {
 
         <button
           onClick={signOut}
-          className="mt-8 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-sidebar-accent"
+          className="mt-8 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-sidebar-accent"
         >
           <LogOut className="size-4" />
           Sair
