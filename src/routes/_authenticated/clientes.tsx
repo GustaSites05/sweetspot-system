@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Plus, Save, Trash2 } from "lucide-react";
 
@@ -67,6 +67,19 @@ function ClientesPage() {
       return map;
     },
   });
+
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filtered = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return customers.data ?? [];
+    return (customers.data ?? []).filter(
+      (c) =>
+        c.name.toLowerCase().includes(term) ||
+        (c.social_media ?? "").toLowerCase().includes(term) ||
+        (c.number ?? "").toLowerCase().includes(term),
+    );
+  }, [customers.data, searchTerm]);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["customers"] });
 
@@ -173,11 +186,31 @@ function ClientesPage() {
         </Button>
       </div>
 
+      <div className="card-soft flex flex-wrap items-end gap-3 p-4">
+        <div className="min-w-56 flex-1 space-y-1">
+          <Label htmlFor="filter-customer">Buscar cliente</Label>
+          <Input
+            id="filter-customer"
+            placeholder="Nome, redes sociais ou telefone..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <Button variant="secondary" onClick={() => setSearchTerm("")} disabled={searchTerm === ""}>
+          Limpar filtro
+        </Button>
+      </div>
+
       <div className="space-y-3">
         {(customers.data ?? []).length === 0 && (
           <p className="card-soft p-6 text-sm text-muted-foreground">Nenhum cliente cadastrado.</p>
         )}
-        {(customers.data ?? []).map((c) => (
+        {(customers.data ?? []).length > 0 && filtered.length === 0 && (
+          <p className="card-soft p-6 text-sm text-muted-foreground">
+            Nenhum cliente encontrado com esse termo.
+          </p>
+        )}
+        {filtered.map((c) => (
           <CustomerCard
             key={c.id}
             customer={c}
