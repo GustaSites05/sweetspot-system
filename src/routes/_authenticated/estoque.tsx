@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save, Search, Trash2, X } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { UNITS, fmtQty, num } from "@/lib/format";
@@ -49,6 +49,7 @@ const CATEGORIES = ["Alimentos", "Utensílios"] as const;
 function EstoquePage() {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
   const [form, setForm] = useState({
     name: "",
     quantity: "0",
@@ -139,7 +140,12 @@ function EstoquePage() {
     });
   }, [all, filter]);
 
-  const general = useMemo(() => [...all].sort((a, b) => a.name.localeCompare(b.name)), [all]);
+  const general = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return all
+      .filter((i) => i.name.toLowerCase().includes(term))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [all, search]);
 
   return (
     <div className="space-y-6">
@@ -236,8 +242,32 @@ function EstoquePage() {
           <ItemTable items={mostUsed} onSave={update.mutate} onDelete={remove.mutate} />
         </TabsContent>
 
-        <TabsContent value="general">
-          <ItemTable items={general} onSave={update.mutate} onDelete={remove.mutate} />
+        <TabsContent value="general" className="space-y-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar item no estoque pelo nome..."
+              className="pl-9 pr-9"
+            />
+            {search && (
+              <Button
+                size="icon"
+                variant="ghost"
+                className="absolute right-1 top-1/2 size-7 -translate-y-1/2"
+                onClick={() => setSearch("")}
+                title="Limpar busca"
+              >
+                <X className="size-4" />
+              </Button>
+            )}
+          </div>
+          {search.trim() && general.length === 0 ? (
+            <p className="card-soft p-6 text-sm text-muted-foreground">Nenhum item encontrado.</p>
+          ) : (
+            <ItemTable items={general} onSave={update.mutate} onDelete={remove.mutate} />
+          )}
         </TabsContent>
       </Tabs>
     </div>
