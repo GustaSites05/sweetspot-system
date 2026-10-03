@@ -647,6 +647,16 @@ function MyRecipesTab({
     },
   });
 
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filtered = useMemo(
+    () =>
+      (recipes.data ?? []).filter((r) =>
+        r.name.toLowerCase().includes(searchTerm.trim().toLowerCase()),
+      ),
+    [recipes.data, searchTerm],
+  );
+
   const update = useMutation({
     mutationFn: async (r: Recipe) => {
       const { error } = await supabase
@@ -691,10 +701,31 @@ function MyRecipesTab({
 
   return (
     <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <Input
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Buscar receita pelo nome..."
+        />
+        <Button
+          size="icon"
+          variant="secondary"
+          title="Limpar pesquisa"
+          onClick={() => setSearchTerm("")}
+          disabled={searchTerm === ""}
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
       {(recipes.data ?? []).length === 0 && (
         <p className="card-soft p-6 text-sm text-muted-foreground">Nenhuma receita salva ainda.</p>
       )}
-      {(recipes.data ?? []).map((r) => (
+      {(recipes.data ?? []).length > 0 && filtered.length === 0 && (
+        <p className="card-soft p-6 text-sm text-muted-foreground">
+          Nenhuma receita encontrada com este nome.
+        </p>
+      )}
+      {filtered.map((r) => (
         <RecipeRow
           key={r.id}
           recipe={r}
