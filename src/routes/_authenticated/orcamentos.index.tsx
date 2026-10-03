@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { BRL, fmtDate, fmtTime } from "@/lib/format";
+import { BRL, fmtDate, fmtTime, num } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/orcamentos/")({
   head: () => ({
@@ -33,6 +34,16 @@ type BudgetRow = {
 function BudgetList() {
   const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchName, setSearchName] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const hasFilters = searchName !== "" || minPrice !== "" || maxPrice !== "";
+  const clearFilters = () => {
+    setSearchName("");
+    setMinPrice("");
+    setMaxPrice("");
+    setCurrentPage(1);
+  };
   const budgets = useQuery({
     queryKey: ["budgets"],
     queryFn: async () => {
@@ -60,10 +71,23 @@ function BudgetList() {
   });
 
   const list = budgets.data ?? [];
+
+  const filtered = useMemo(() => {
+    const term = searchName.trim().toLowerCase();
+    const min = num(minPrice);
+    const max = num(maxPrice);
+    return list.filter((b) => {
+      if (term && !(b.customers?.name ?? "").toLowerCase().includes(term)) return false;
+      if (minPrice.trim() !== "" && b.total_value < min) return false;
+      if (maxPrice.trim() !== "" && b.total_value > max) return false;
+      return true;
+    });
+  }, [list, searchName, minPrice, maxPrice]);
+
   const PER_PAGE = 10;
-  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const page = Math.min(currentPage, totalPages);
-  const paged = list.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
+  const paged = filtered.slice((page - 1) * PER_PAGE, (page - 1) * PER_PAGE + PER_PAGE);
 
   return (
     <div className="space-y-6">
@@ -81,8 +105,57 @@ function BudgetList() {
         </Button>
       </header>
 
+      <div className="card-soft flex flex-wrap items-end gap-3 p-4">
+        <div className="min-w-48 flex-1 space-y-1">
+          <label htmlFor="filter-name" className="text-sm font-medium">
+            Nome do cliente
+          </label>
+          <Input
+            id="filter-name"
+            placeholder="Buscar por cliente..."
+            value={searchName}
+            onChange={(e) => setSearchName(e.target.value)}
+          />
+        </div>
+        <div className="w-44 space-y-1">
+          <label htmlFor="filter-min" className="text-sm font-medium">
+            Preço mínimo (R$)
+          </label>
+          <Input
+            id="filter-min"
+            type="number"
+            min={0}
+            placeholder="0,00"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+          />
+        </div>
+        <div className="w-44 space-y-1">
+          <label htmlFor="filter-max" className="text-sm font-medium">
+            Preço máximo (R$)
+          </label>
+          <Input
+            id="filter-max"
+            type="number"
+            min={0}
+            placeholder="Sem limite"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+          />
+        </div>
+        <Button variant="secondary" onClick={clearFilters} disabled={!hasFilters}>
+          Limpar filtros
+        </Button>
+      </div>
+
       {budgets.data?.length === 0 && (
         <p className="card-soft p-6 text-sm text-muted-foreground">Nenhum orçamento cadastrado.</p>
+      )}
+
+      {budgets.data && budgets.data.length > 0 && filtered.length === 0 && (
+        <p className="card-soft p-6 text-sm text-muted-foreground">
+          Nenhum orçamento encontrado com esses filtros.
+        </p>
       )}
 
       <div className="grid gap-3 md:grid-cols-2">
