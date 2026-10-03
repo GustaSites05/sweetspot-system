@@ -140,7 +140,12 @@ function EstoquePage() {
     });
   }, [all, filter]);
 
-  const general = useMemo(() => [...all].sort((a, b) => a.name.localeCompare(b.name)), [all]);
+  const general = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return all
+      .filter((i) => i.name.toLowerCase().includes(term))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [all, search]);
 
   return (
     <div className="space-y-6">
