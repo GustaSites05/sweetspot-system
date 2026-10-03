@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save, Search, Trash2, X } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { UNITS, fmtQty, num } from "@/lib/format";
@@ -49,6 +49,7 @@ const CATEGORIES = ["Alimentos", "Utensílios"] as const;
 function EstoquePage() {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
   const [form, setForm] = useState({
     name: "",
     quantity: "0",
