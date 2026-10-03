@@ -242,8 +242,32 @@ function EstoquePage() {
           <ItemTable items={mostUsed} onSave={update.mutate} onDelete={remove.mutate} />
         </TabsContent>
 
-        <TabsContent value="general">
-          <ItemTable items={general} onSave={update.mutate} onDelete={remove.mutate} />
+        <TabsContent value="general" className="space-y-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar item no estoque pelo nome..."
+              className="pl-9 pr-9"
+            />
+            {search && (
+              <Button
+                size="icon"
+                variant="ghost"
+                className="absolute right-1 top-1/2 size-7 -translate-y-1/2"
+                onClick={() => setSearch("")}
+                title="Limpar busca"
+              >
+                <X className="size-4" />
+              </Button>
+            )}
+          </div>
+          {search.trim() && general.length === 0 ? (
+            <p className="card-soft p-6 text-sm text-muted-foreground">Nenhum item encontrado.</p>
+          ) : (
+            <ItemTable items={general} onSave={update.mutate} onDelete={remove.mutate} />
+          )}
         </TabsContent>
       </Tabs>
     </div>
