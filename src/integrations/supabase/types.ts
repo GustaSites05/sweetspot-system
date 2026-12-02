@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -41,6 +41,7 @@ export type Database = {
           price_2_layer_70_slices: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -115,6 +116,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           additional_selection?: Json | null
           budget_id: string
@@ -178,12 +180,13 @@ export type Database = {
           event_location: string | null
           event_time: string | null
           id: string
-          other_items: Json
+          other_items: NonNullable<Json>
           payment_method: string | null
           status: string
           total_value: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id?: string | null
@@ -191,7 +194,7 @@ export type Database = {
           event_location?: string | null
           event_time?: string | null
           id?: string
-          other_items?: Json
+          other_items?: NonNullable<Json>
           payment_method?: string | null
           status?: string
           total_value?: number
@@ -204,7 +207,7 @@ export type Database = {
           event_location?: string | null
           event_time?: string | null
           id?: string
-          other_items?: Json
+          other_items?: NonNullable<Json>
           payment_method?: string | null
           status?: string
           total_value?: number
@@ -227,6 +230,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -252,6 +256,7 @@ export type Database = {
           social_media: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           age?: number | null
@@ -281,6 +286,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -302,6 +308,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -324,6 +331,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           flavor_type?: string
@@ -352,6 +360,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -386,6 +395,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -414,6 +424,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -441,6 +452,7 @@ export type Database = {
           recipe_id: string
           unit_used: string
         }
+        ComputedFields: never
         Insert: {
           cost?: number
           created_at?: string
@@ -490,6 +502,7 @@ export type Database = {
           updated_at: string
           yield: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
